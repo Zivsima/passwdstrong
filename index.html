@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fortress - Generator Kata Sandi Keamanan Tinggi</title>
+    <style>
+        :root {
+            --primary-color: #00f2ea;
+            --primary-hover: #00c7c0;
+            --secondary-color: #ff0055;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --success-color: #22c55e;
+            --warning-color: #eab308;
+            --danger-color: #ef4444;
+            --font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .password-display-container {
+            position: relative;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 2px solid var(--border-color);
+            transition: border-color 0.3s;
+        }
+
+        .password-display-container:hover {
+            border-color: var(--primary-color);
+        }
+
+        .password-text {
+            font-family: 'Courier New', monospace;
+            font-size: 1.5rem;
+            word-break: break-all;
+            text-align: center;
+            color: var(--primary-color);
+            min-height: 2.2rem;
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-generate {
+            background-color: var(--primary-color);
+            color: #000;
+            width: 100%;
+            justify-content: center;
+            padding: 15px;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-generate:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 242, 234, 0.3);
+        }
+
+        .btn-copy {
+            background-color: var(--border-color);
+            color: var(--text-main);
+        }
+
+        .btn-copy:hover {
+            background-color: #475569;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 500px) {
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .value-display {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 5px;
+            outline: none;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .strength-meter {
+            margin-bottom: 1.5rem;
+        }
+
+        .strength-bar-bg {
+            height: 8px;
+            background-color: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .strength-bar-fill {
+            height: 100%;
+            width: 0%;
+            background-color: var(--danger-color);
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+
+        .strength-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .history-section {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .history-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .btn-clear {
+            background: none;
+            color: var(--secondary-color);
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        .btn-clear:hover {
+            text-decoration: underline;
+            background: rgba(255, 0, 85, 0.1);
+        }
+
+        .history-list {
+            list-style: none;
+            max-height: 150px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .history-list::-webkit-scrollbar-thumb {
+            background-color: var(--border-color);
+            border-radius: 3px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .history-pass {
+            color: var(--text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-right: 10px;
+        }
+
+        .btn-copy-small {
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            background: var(--border-color);
+            color: var(--text-main);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: var(--success-color);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .icon {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            padding: 10px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Fortress Generator</h1>
+            <p class="subtitle">Buat kata sandi yang tidak bisa ditembus hacker.</p>
+        </header>
+
+        <div class="password-display-container">
+            <div class="password-text" id="passwordOutput">...</div>
+            <div class="action-buttons">
+                <button class="btn-copy" id="copyBtn" aria-label="Salin Kata Sandi">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+                    Salin
+                </button>
+            </div>
+        </div>
+
+        <div class="strength-meter">
+            <div class="strength-bar-bg">
+                <div class="strength-bar-fill" id="strengthBar"></div>
+            </div>
+            <div class="strength-text" id="strengthText">Kekuatan: Menunggu Input</div>
+        </div>
+
+        <div class="settings-grid">
+            <div class="control-group">
+                <label for="lengthSlider">
+                    Panjang Karakter
+                    <span class="value-display" id="lengthValue">16</span>
+                </label>
+                <input type="range" id="lengthSlider" min="6" max="64" value="16">
+            </div>
+
+            <div class="checkbox-group">
+                <label class="checkbox-item">
+                    <input type="checkbox" id="includeUppercase" checked>
+                    Huruf Kapital (A-Z)
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" id="includeLowercase" checked>
+                    Huruf Kecil (a-z)
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" id="includeNumbers" checked>
+                    Angka (0-9)
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" id="includeSymbols" checked>
+                    Simbol (!@#$...)
+                </label>
+            </div>
+        </div>
+
+        <div class="control-group" style="margin-bottom: 1.5rem;">
+            <label class="checkbox-item" style="margin-bottom: 0.5rem;">
+                <input type="checkbox" id="excludeAmbiguous">
+                Hindari Karakter Membingungkan (contoh: i, l, 1, L, o, 0, O)
+            </label>
+        </div>
+
+        <button class="btn-generate" id="generateBtn">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            Buat Kata Sandi Baru
+        </button>
+
+        <div class="history-section">
+            <div class="history-header">
+                <span class="history-title">Riwayat Sesi Ini</span>
+                <button class="btn-clear" id="clearHistoryBtn">Hapus Semua</button>
+            </div>
+            <ul class="history-list" id="historyList">
+                <li class="empty-state">Belum ada riwayat.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        <span>Kata sandi berhasil disalin!</span>
+    </div>
+
+    <script>
+        const passwordOutput = document.getElementById('passwordOutput');
+        const lengthSlider = document.getElementById('lengthSlider');
+        const lengthValue = document.getElementById('lengthValue');
+        const includeUppercase = document.getElementById('includeUppercase');
+        const includeLowercase = document.getElementById('includeLowercase');
+        const includeNumbers = document.getElementById('includeNumbers');
+        const includeSymbols = document.getElementById('includeSymbols');
+        const excludeAmbiguous = document.getElementById('excludeAmbiguous');
+        const generateBtn = document.getElementById('generateBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const strengthBar = document.getElementById('strengthBar');
+        const strengthText = document.getElementById('strengthText');
+        const historyList = document.getElementById('historyList');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const toast = document.getElementById('toast');
+
+        const CHAR_SETS = {
+            upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+            lower: 'abcdefghijklmnopqrstuvwxyz',
+            number: '0123456789',
+            symbol: '!@#$%^&*()_+~`|}{[]:;?><,./-=',
+            ambiguous: 'il1Lo0O'
+        };
+
+        let passwordHistory = [];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            generatePassword();
+        });
+
+        lengthSlider.addEventListener('input', (e) => {
+            lengthValue.textContent = e.target.value;
+            generatePassword();
+        });
+
+        [includeUppercase, includeLowercase, includeNumbers, includeSymbols, excludeAmbiguous].forEach(el => {
+            el.addEventListener('change', () => {
+                validateOptions();
+                generatePassword();
+            });
+        });
+
+        generateBtn.addEventListener('click', generatePassword);
+        copyBtn.addEventListener('click', copyToClipboard);
+        clearHistoryBtn.addEventListener('click', clearHistory);
+
+        function generatePassword() {
+            const length = +lengthSlider.value;
+            let availableChars = '';
+            let guaranteedChars = '';
+
+            if (includeUppercase.checked) {
+                let chars = CHAR_SETS.upper;
+                if (excludeAmbiguous.checked) chars = removeAmbiguous(chars);
+                availableChars += chars;
+                guaranteedChars += getRandomChar(chars);
+            }
+
+            if (includeLowercase.checked) {
+                let chars = CHAR_SETS.lower;
+                if (excludeAmbiguous.checked) chars = removeAmbiguous(chars);
+                availableChars += chars;
+                guaranteedChars += getRandomChar(chars);
+            }
+
+            if (includeNumbers.checked) {
+                let chars = CHAR_SETS.number;
+                if (excludeAmbiguous.checked) chars = removeAmbiguous(chars);
+                availableChars += chars;
+                guaranteedChars += getRandomChar(chars);
+            }
+
+            if (includeSymbols.checked) {
+                let chars = CHAR_SETS.symbol;
+                availableChars += chars;
+                guaranteedChars += getRandomChar(chars);
+            }
+
+            if (availableChars === '') {
+                passwordOutput.textContent = 'Pilih opsi karakter!';
+                strengthBar.style.width = '0%';
+                strengthText.textContent = 'Kekuatan: -';
+                return;
+            }
+
+            let password = guaranteedChars;
+            for (let i = password.length; i < length; i++) {
+                password += getRandomChar(availableChars);
+            }
+
+            password = shuffleString(password);
+
+            passwordOutput.textContent = password;
+            calculateStrength(password);
+            addToHistory(password);
+        }
+
+        function getRandomChar(str) {
+            const randomBuffer = new Uint32Array(1);
+            window.crypto.getRandomValues(randomBuffer);
+            const randomIndex = randomBuffer[0] % str.length;
+            return str[randomIndex];
+        }
+
+        function shuffleString(str) {
+            const arr = str.split('');
+            for (let i = arr.length - 1; i > 0; i--) {
+                const randomBuffer = new Uint32Array(1);
+                window.crypto.getRandomValues(randomBuffer);
+                const j = randomBuffer[0] % (i + 1);
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr.join('');
+        }
+
+        function removeAmbiguous(chars) {
+            return chars.split('').filter(c => !CHAR_SETS.ambiguous.includes(c)).join('');
+        }
+
+        function validateOptions() {
+            if (!includeUppercase.checked && !includeLowercase.checked && 
+                !includeNumbers.checked && !includeSymbols.checked) {
+                includeLowercase.checked = true;
+            }
+        }
+
+        function calculateStrength(password) {
+            let score = 0;
+            
+            if (password.length > 8) score += 10;
+            if (password.length > 12) score += 15;
+            if (password.length >= 16) score += 20;
+            if (password.length > 24) score += 20;
+
+            // Variety contribution
+            if (/[A-Z]/.test(password)) score += 10;
+            if (/[a-z]/.test(password)) score += 10;
+            if (/[0-9]/.test(password)) score += 10;
+            if (/[^A-Za-z0-9]/.test(password)) score += 20;
+
+            score = Math.min(100, score);
+
+            strengthBar.style.width = `${score}%`;
+            
+            let color = 'var(--danger-color)';
+            let text = 'Sangat Lemah';
+
+            if (score > 30) {
+                color = 'var(--warning-color)';
+                text = 'Lemah';
+            }
+            if (score > 50) {
+                color = '#f59e0b';
+                text = 'Sedang';
+            }
+            if (score > 70) {
+                color = 'var(--success-color)';
+                text = 'Kuat';
+            }
+            if (score > 90) {
+                color = '#00f2ea';
+                text = 'SANGAT AMAN';
+            }
+
+            strengthBar.style.backgroundColor = color;
+            strengthText.textContent = `Kekuatan: ${text}`;
+        }
+
+        async function copyToClipboard() {
+            const password = passwordOutput.textContent;
+            if (!password || password === '...') return;
+
+            try {
+                await navigator.clipboard.writeText(password);
+                showToast();
+            } catch (err) {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = password;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast();
+            }
+        }
+
+        function showToast() {
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        function addToHistory(password) {
+            if (passwordHistory.length > 0 && passwordHistory[0] === password) return;
+
+            passwordHistory.unshift(password);
+            if (passwordHistory.length > 10) passwordHistory.pop(); 
+            
+            renderHistory();
+        }
+
+        function renderHistory() {
+            historyList.innerHTML = '';
+            
+            if (passwordHistory.length === 0) {
+                historyList.innerHTML = '<li class="empty-state">Belum ada riwayat.</li>';
+                return;
+            }
+
+            passwordHistory.forEach(pass => {
+                const li = document.createElement('li');
+                li.className = 'history-item';
+                
+                const spanPass = document.createElement('span');
+                spanPass.className = 'history-pass';
+                spanPass.textContent = pass;
+                spanPass.title = pass;
+
+                const btnCopy = document.createElement('button');
+                btnCopy.className = 'btn-copy-small';
+                btnCopy.innerHTML = 'Salin';
+                btnCopy.onclick = () => {
+                    navigator.clipboard.writeText(pass);
+                    showToast();
+                };
+
+                li.appendChild(spanPass);
+                li.appendChild(btnCopy);
+                historyList.appendChild(li);
+            });
+        }
+
+        function clearHistory() {
+            passwordHistory = [];
+            renderHistory();
+        }
+    </script>
+</body>
+</html>
